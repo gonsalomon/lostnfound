@@ -41,5 +41,5 @@ test('city search surfaces HTTP failures and rejects empty queries', async () =>
   )), /HTTP 503/)
   await assert.rejects(searchCities('   ', undefined, async () => {
     throw new Error('fetch should not be called for an empty query')
-  }), /Enter a city name/)
+  }), /Ingresa el nombre de una ciudad/)
 })

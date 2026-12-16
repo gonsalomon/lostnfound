@@ -11,7 +11,7 @@ const photoExtensions: Record<string, string> = {
 }
 
 function messageFromError(error: unknown): string {
-  return error instanceof Error ? error.message : 'Unexpected error.'
+  return error instanceof Error ? error.message : 'Error inesperado.'
 }
 
 export async function saveReport(
@@ -28,7 +28,7 @@ export async function saveReport(
   if (draft.photo) {
     const extension = photoExtensions[draft.photo.type]
     if (!extension) {
-      throw new Error('Choose a JPEG, PNG, or WebP image.')
+      throw new Error('Selecciona una imagen JPEG, PNG o WebP.')
     }
 
     photoPath = `${userId}/${crypto.randomUUID()}.${extension}`
@@ -41,7 +41,7 @@ export async function saveReport(
       })
 
     if (error) {
-      throw new Error(`Photo upload failed: ${error.message}`)
+      throw new Error(`La carga de la foto falló: ${error.message}`)
     }
   }
 
@@ -65,7 +65,7 @@ export async function saveReport(
       throw new Error(error.message)
     }
     if (!data) {
-      throw new Error('The report was not returned after saving.')
+      throw new Error('El reporte no fue devuelto después de guardarlo.')
     }
 
     return data
@@ -80,11 +80,11 @@ export async function saveReport(
         }
       } catch (cleanupError) {
         throw new Error(
-          `Report could not be saved: ${messageFromError(error)} Photo cleanup also failed: ${messageFromError(cleanupError)}`,
+          `No se pudo guardar el reporte: ${messageFromError(error)} La limpieza de la foto también falló: ${messageFromError(cleanupError)}`,
         )
       }
     }
 
-    throw new Error(`Report could not be saved: ${messageFromError(error)}`)
+    throw new Error(`No se pudo guardar el reporte: ${messageFromError(error)}`)
   }
 }

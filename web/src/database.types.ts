@@ -25,7 +25,12 @@ export interface Database {
   public: {
     Tables: { reports: ReportsTable }
     Views: Record<never, never>
-    Functions: Record<never, never>
+    Functions: {
+      is_report_admin: {
+        Args: Record<string, never>
+        Returns: boolean
+      }
+    }
     Enums: Record<never, never>
     CompositeTypes: Record<never, never>
   }

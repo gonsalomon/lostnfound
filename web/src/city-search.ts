@@ -60,7 +60,7 @@ export async function searchCities(
 ): Promise<CitySearchResult[]> {
   const normalizedQuery = query.trim()
   if (!normalizedQuery) {
-    throw new Error('Enter a city name to search.')
+    throw new Error('Ingresa el nombre de una ciudad para buscar.')
   }
 
   const url = new URL('https://photon.komoot.io/api/')
@@ -72,12 +72,12 @@ export async function searchCities(
     signal,
   })
   if (!response.ok) {
-    throw new Error(`City search is unavailable (HTTP ${response.status}). Try again later.`)
+    throw new Error(`La búsqueda de ciudades no está disponible (HTTP ${response.status}). Inténtalo más tarde.`)
   }
 
   const payload: unknown = await response.json()
   if (!isRecord(payload) || !Array.isArray(payload.features)) {
-    throw new Error('City search returned an invalid response.')
+    throw new Error('La búsqueda de ciudades devolvió una respuesta no válida.')
   }
 
   return payload.features.flatMap((feature) => {

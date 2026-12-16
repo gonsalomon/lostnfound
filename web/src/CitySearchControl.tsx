@@ -7,7 +7,7 @@ export default function CitySearchControl() {
   const { current: map } = useMap()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<CitySearchResult[]>([])
-  const [selectedCity, setSelectedCity] = useState('Tandil, Buenos Aires Province, Argentina')
+  const [selectedCity, setSelectedCity] = useState('Tandil, Provincia de Buenos Aires, Argentina')
   const [errorMessage, setErrorMessage] = useState('')
   const [isSearching, setIsSearching] = useState(false)
   const currentSearch = useRef<AbortController | null>(null)
@@ -30,12 +30,12 @@ export default function CitySearchControl() {
       if (currentSearch.current === controller) {
         setResults(cities)
         if (cities.length === 0) {
-          setErrorMessage('No matching cities found. Try adding the country name.')
+          setErrorMessage('No se encontraron ciudades coincidentes. Prueba agregar el nombre del país.')
         }
       }
     } catch (error) {
       if (currentSearch.current === controller && !controller.signal.aborted) {
-        setErrorMessage(error instanceof Error ? error.message : 'City search failed. Please try again.')
+        setErrorMessage(error instanceof Error ? error.message : 'La búsqueda de ciudades falló. Inténtalo de nuevo.')
       }
     } finally {
       if (currentSearch.current === controller) {
@@ -59,7 +59,7 @@ export default function CitySearchControl() {
   return (
     <div className="city-search-control" onClick={(event) => event.stopPropagation()}>
       <form className="city-search-form" onSubmit={handleSubmit}>
-        <label htmlFor="city-search">Go to a city</label>
+        <label htmlFor="city-search">Ir a una ciudad</label>
         <div className="city-search-input-row">
           <input
             id="city-search"
@@ -70,18 +70,18 @@ export default function CitySearchControl() {
               setResults([])
               setErrorMessage('')
             }}
-            placeholder="e.g. Tandil, Argentina"
+            placeholder="ej. Tandil, Argentina"
             autoComplete="off"
           />
           <button type="submit" disabled={isSearching}>
-            {isSearching ? 'Searching…' : 'Search'}
+            {isSearching ? 'Buscando…' : 'Buscar'}
           </button>
         </div>
       </form>
-      <p className="city-search-current" role="status">Centered near {selectedCity}</p>
+      <p className="city-search-current" role="status">Centrado cerca de {selectedCity}</p>
       {errorMessage && <p className="city-search-error" role="alert">{errorMessage}</p>}
       {results.length > 0 && (
-        <ul className="city-search-results" aria-label="City search results">
+        <ul className="city-search-results" aria-label="Resultados de búsqueda de ciudades">
           {results.map((city) => (
             <li key={`${city.label}:${city.longitude}:${city.latitude}`}>
               <button type="button" onClick={() => chooseCity(city)}>

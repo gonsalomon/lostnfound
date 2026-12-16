@@ -8,8 +8,8 @@ function App() {
   if (configResult.status === 'invalid') {
     return (
       <main className="configuration-screen" role="alert">
-        <h1>App configuration is incomplete</h1>
-        <p>Set the following values in <code>web/.env.local</code>, then restart the dev server:</p>
+        <h1>La configuración de la aplicación está incompleta</h1>
+        <p>Configura los siguientes valores en <code>web/.env.local</code> y reinicia el servidor de desarrollo:</p>
         <ul>
           {configResult.errors.map((error) => <li key={error}>{error}</li>)}
         </ul>

@@ -8,16 +8,37 @@ import ReportDraftForm from './ReportDraftForm'
 import { createLostRadiusFeatures } from './report-geometry'
 import type { ReportDraftValues } from './report-validation'
 import { saveReport } from './save-report'
+import { deleteReport, isReportAdmin } from './moderation'
 
 const reportColumns = 'id,report_type,title,description,latitude,longitude,radius_m,photo_path,creator_id,created_at'
 
-function ReportPopup({ client, report, onClose }: {
+function ReportPopup({ client, report, isAdmin, onClose, onDeleted }: {
   client: AppSupabaseClient
   report: Report
+  isAdmin: boolean
   onClose: () => void
+  onDeleted: (report: Report) => Promise<void>
 }) {
   const [photoUrl, setPhotoUrl] = useState('')
   const [photoError, setPhotoError] = useState('')
+  const [deleteError, setDeleteError] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  async function handleDelete() {
+    if (!window.confirm(`¿Eliminar el reporte "${report.title}"? Esta acción no se puede deshacer.`)) {
+      return
+    }
+
+    setDeleteError('')
+    setIsDeleting(true)
+    try {
+      await onDeleted(report)
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'No se pudo eliminar el reporte.')
+    } finally {
+      setIsDeleting(false)
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -40,7 +61,7 @@ function ReportPopup({ client, report, onClose }: {
         })
         .catch((error: unknown) => {
           if (active) {
-            setPhotoError(error instanceof Error ? error.message : 'Photo could not be loaded.')
+            setPhotoError(error instanceof Error ? error.message : 'No se pudo cargar la foto.')
           }
         })
     }
@@ -62,15 +83,26 @@ function ReportPopup({ client, report, onClose }: {
     >
       <article className="report-popup">
         <p className={`report-type report-type-${report.report_type}`}>
-          {report.report_type === 'lost' ? 'Lost item' : 'Found item'}
+          {report.report_type === 'lost' ? 'Objeto perdido' : 'Objeto encontrado'}
         </p>
         <h2>{report.title}</h2>
         <p>{report.description}</p>
         {report.photo_path && !photoUrl && !photoError && (
-          <p role="status">Loading photo…</p>
+          <p role="status">Cargando foto…</p>
         )}
         {photoUrl && <img className="report-photo" src={photoUrl} alt={report.title} />}
-        {photoError && <p className="form-message form-error" role="alert">Photo unavailable: {photoError}</p>}
+        {photoError && <p className="form-message form-error" role="alert">Foto no disponible: {photoError}</p>}
+        {deleteError && <p className="form-message form-error" role="alert">{deleteError}</p>}
+        {isAdmin && (
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={isDeleting}
+            onClick={() => void handleDelete()}
+          >
+            {isDeleting ? 'Eliminando…' : 'Eliminar reporte'}
+          </button>
+        )}
       </article>
     </Popup>
   )
@@ -87,6 +119,8 @@ export default function ReportMap({ client, mapStyleUrl, userId }: {
   const [draft, setDraft] = useState<(ReportDraftValues & { id: 'draft' }) | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [moderationMessage, setModerationMessage] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
   const radiusFeatures = createLostRadiusFeatures(draft ? [...reports, draft] : reports)
 
@@ -122,6 +156,35 @@ export default function ReportMap({ client, mapStyleUrl, userId }: {
     setCreationMode(null)
   }
 
+  async function handleDeletedReport(report: Report) {
+    const result = await deleteReport(client, report)
+    setReports((currentReports) => currentReports.filter((currentReport) => currentReport.id !== report.id))
+    setSelectedReport(null)
+    if (result.photoError) {
+      setModerationMessage(`El reporte fue eliminado, pero no se pudo eliminar la foto: ${result.photoError}`)
+    } else {
+      setModerationMessage('Reporte eliminado correctamente.')
+    }
+  }
+
+  useEffect(() => {
+    let active = true
+    void isReportAdmin(client)
+      .then((admin) => {
+        if (active) {
+          setIsAdmin(admin)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setIsAdmin(false)
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [client])
+
   useEffect(() => {
     let active = true
     setIsLoading(true)
@@ -144,7 +207,7 @@ export default function ReportMap({ client, mapStyleUrl, userId }: {
         }
       } catch (error) {
         if (active) {
-          setErrorMessage(error instanceof Error ? error.message : 'Reports could not be loaded.')
+          setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar los reportes.')
         }
       } finally {
         if (active) {
@@ -162,15 +225,15 @@ export default function ReportMap({ client, mapStyleUrl, userId }: {
 
   return (
     <section className="report-map">
-      <div className="report-mode-controls" role="group" aria-label="Choose report type">
-        <span>Choose a report type, then select a point on the map.</span>
+      <div className="report-mode-controls" role="group" aria-label="Elegir tipo de reporte">
+        <span>Elige un tipo de reporte y luego selecciona un punto en el mapa.</span>
         <button
           type="button"
           className={`mode-button mode-button-lost${creationMode === 'lost' ? ' is-active' : ''}`}
           aria-pressed={creationMode === 'lost'}
           onClick={() => toggleCreationMode('lost')}
         >
-          Add lost item
+          Agregar objeto perdido
         </button>
         <button
           type="button"
@@ -178,7 +241,7 @@ export default function ReportMap({ client, mapStyleUrl, userId }: {
           aria-pressed={creationMode === 'found'}
           onClick={() => toggleCreationMode('found')}
         >
-          Add found item
+          Agregar objeto encontrado
         </button>
       </div>
       <MapCanvas mapStyleUrl={mapStyleUrl} onClick={selectMapPoint}>
@@ -210,7 +273,7 @@ export default function ReportMap({ client, mapStyleUrl, userId }: {
             <button
               type="button"
               className={`report-marker report-marker-${report.report_type}`}
-              aria-label={`View ${report.report_type} report: ${report.title}`}
+              aria-label={`Ver reporte de ${report.report_type === 'lost' ? 'objeto perdido' : 'objeto encontrado'}: ${report.title}`}
             >
               <span className="report-marker-content" aria-hidden="true">
                 {report.report_type === 'lost' ? '?' : '!'}
@@ -227,7 +290,7 @@ export default function ReportMap({ client, mapStyleUrl, userId }: {
             >
               <span
                 className={`report-marker report-marker-preview report-marker-${draft.report_type}`}
-                aria-label={`${draft.report_type} report location preview`}
+                aria-label={`Vista previa de la ubicación del reporte de ${draft.report_type === 'lost' ? 'objeto perdido' : 'objeto encontrado'}`}
               >
                 <span className="report-marker-content" aria-hidden="true">
                   {draft.report_type === 'lost' ? '?' : '!'}
@@ -256,20 +319,23 @@ export default function ReportMap({ client, mapStyleUrl, userId }: {
           <ReportPopup
             client={client}
             report={selectedReport}
+            isAdmin={isAdmin}
             onClose={() => setSelectedReport(null)}
+            onDeleted={handleDeletedReport}
           />
         )}
       </MapCanvas>
       <div className="report-map-status">
-        {isLoading && <p role="status">Loading reports…</p>}
+        {moderationMessage && <p role="status">{moderationMessage}</p>}
+        {isLoading && <p role="status">Cargando reportes…</p>}
         {!isLoading && !errorMessage && (
-          <p role="status">{reports.length} {reports.length === 1 ? 'report' : 'reports'}</p>
+          <p role="status">{reports.length} {reports.length === 1 ? 'reporte' : 'reportes'}</p>
         )}
         {errorMessage && (
           <div className="report-load-error" role="alert">
-            <p>Reports could not be loaded: {errorMessage}</p>
+            <p>No se pudieron cargar los reportes: {errorMessage}</p>
             <button type="button" className="text-button" onClick={() => setRefreshKey((key) => key + 1)}>
-              Try again
+              Intentar de nuevo
             </button>
           </div>
         )}

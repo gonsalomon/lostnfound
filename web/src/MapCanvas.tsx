@@ -15,7 +15,7 @@ export default function MapCanvas({ mapStyleUrl, onClick, children }: MapCanvasP
   const [isLoaded, setIsLoaded] = useState(false)
 
   return (
-    <section className="map-frame" aria-label="Lost and found reports map">
+    <section className="map-frame" aria-label="Mapa de objetos perdidos y encontrados">
       <Map
         initialViewState={DEFAULT_CITY_VIEW}
         mapStyle={mapStyleUrl}
@@ -34,11 +34,11 @@ export default function MapCanvas({ mapStyleUrl, onClick, children }: MapCanvasP
         {children}
       </Map>
       {!isLoaded && !mapError && (
-        <div className="map-status" role="status">Loading map…</div>
+        <div className="map-status" role="status">Cargando el mapa…</div>
       )}
       {mapError && (
         <div className="map-status map-error" role="alert">
-          The map could not be loaded. Check the map style URL and your connection.
+          No se pudo cargar el mapa. Revisa la URL del estilo del mapa y tu conexión.
           <span>{mapError}</span>
         </div>
       )}

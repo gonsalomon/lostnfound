@@ -21,10 +21,10 @@ test('report form requires title, description, valid coordinates, and a positive
     radius_m: 0,
   })
 
-  assert.ok(errors.some((error) => error.includes('title')))
-  assert.ok(errors.some((error) => error.includes('description')))
-  assert.ok(errors.some((error) => error.includes('location')))
-  assert.ok(errors.some((error) => error.includes('radius')))
+  assert.ok(errors.some((error) => error.includes('título')))
+  assert.ok(errors.some((error) => error.includes('descripción')))
+  assert.ok(errors.some((error) => error.includes('ubicación')))
+  assert.ok(errors.some((error) => error.includes('radio')))
 })
 
 test('found reports do not require a radius and accepted photos are optional', () => {
@@ -39,7 +39,7 @@ test('report photos must be supported image types within the storage size limit'
   assert.ok(validateReportDraft({
     ...validReport,
     photo: { name: 'photo.gif', type: 'image/gif', size: 100 },
-  }).some((error) => error.includes('JPEG, PNG, or WebP')))
+  }).some((error) => error.includes('JPEG, PNG o WebP')))
   assert.ok(validateReportDraft({
     ...validReport,
     photo: { name: 'photo.png', type: 'image/png', size: MAX_PHOTO_SIZE_BYTES + 1 },

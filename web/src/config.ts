@@ -30,19 +30,19 @@ export function readRuntimeConfig(environment: Environment): RuntimeConfigResult
   const errors: string[] = []
 
   if (!supabaseUrl) {
-    errors.push('VITE_SUPABASE_URL is required.')
+    errors.push('VITE_SUPABASE_URL es obligatorio.')
   } else if (!isHttpUrl(supabaseUrl)) {
-    errors.push('VITE_SUPABASE_URL must be a valid HTTP or HTTPS URL.')
+    errors.push('VITE_SUPABASE_URL debe ser una URL HTTP o HTTPS válida.')
   }
 
   if (!supabasePublishableKey) {
-    errors.push('VITE_SUPABASE_PUBLISHABLE_KEY is required.')
+    errors.push('VITE_SUPABASE_PUBLISHABLE_KEY es obligatorio.')
   }
 
   if (!mapStyleUrl) {
-    errors.push('VITE_MAP_STYLE_URL is required.')
+    errors.push('VITE_MAP_STYLE_URL es obligatorio.')
   } else if (!isHttpUrl(mapStyleUrl)) {
-    errors.push('VITE_MAP_STYLE_URL must be a valid HTTP or HTTPS URL.')
+    errors.push('VITE_MAP_STYLE_URL debe ser una URL HTTP o HTTPS válida.')
   }
 
   if (errors.length > 0 || !supabaseUrl || !supabasePublishableKey || !mapStyleUrl) {

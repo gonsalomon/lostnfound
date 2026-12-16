@@ -17,28 +17,28 @@ export function validateReportDraft(draft: ReportDraftValues): string[] {
   const errors: string[] = []
 
   if (!draft.title.trim()) {
-    errors.push('Enter a title for the item.')
+    errors.push('Ingresa un título para el objeto.')
   }
   if (!draft.description.trim()) {
-    errors.push('Enter a description for the item.')
+    errors.push('Ingresa una descripción del objeto.')
   }
   if (!Number.isFinite(draft.latitude) || draft.latitude < -90 || draft.latitude > 90) {
-    errors.push('Choose a valid location on the map.')
+    errors.push('Selecciona una ubicación válida en el mapa.')
   }
   if (!Number.isFinite(draft.longitude) || draft.longitude < -180 || draft.longitude > 180) {
-    errors.push('Choose a valid location on the map.')
+    errors.push('Selecciona una ubicación válida en el mapa.')
   }
   if (
     draft.report_type === 'lost'
     && (draft.radius_m === null || !Number.isFinite(draft.radius_m) || draft.radius_m <= 0)
   ) {
-    errors.push('Enter an uncertainty radius greater than zero.')
+    errors.push('Ingresa un radio de incertidumbre mayor que cero.')
   }
   if (draft.photo && !allowedPhotoTypes.has(draft.photo.type)) {
-    errors.push('Choose a JPEG, PNG, or WebP image.')
+    errors.push('Selecciona una imagen JPEG, PNG o WebP.')
   }
   if (draft.photo && draft.photo.size > MAX_PHOTO_SIZE_BYTES) {
-    errors.push('Choose an image no larger than 5 MiB.')
+    errors.push('Selecciona una imagen de no más de 5 MiB.')
   }
 
   return errors

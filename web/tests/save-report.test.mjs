@@ -87,7 +87,7 @@ test('failed photo upload prevents report insertion', async () => {
 
   await assert.rejects(
     saveReport(client, userId, { ...validDraft, photo: { name: 'camera.png', type: 'image/png', size: 12 } }),
-    /Photo upload failed: storage unavailable/,
+    /La carga de la foto falló: storage unavailable/,
   )
   assert.deepEqual(calls.map((call) => call.action), ['upload'])
 })
@@ -97,7 +97,7 @@ test('failed report insertion removes the uploaded photo and surfaces cleanup fa
 
   await assert.rejects(
     saveReport(client, userId, { ...validDraft, photo: { name: 'camera.png', type: 'image/png', size: 12 } }),
-    /Report could not be saved: database unavailable/,
+    /No se pudo guardar el reporte: database unavailable/,
   )
   assert.deepEqual(calls.map((call) => call.action), ['upload', 'insert', 'remove'])
   assert.deepEqual(calls[2].paths, [calls[0].path])
@@ -108,6 +108,6 @@ test('failed report insertion removes the uploaded photo and surfaces cleanup fa
   })
   await assert.rejects(
     saveReport(failingCleanup.client, userId, { ...validDraft, photo: { name: 'camera.png', type: 'image/png', size: 12 } }),
-    /Photo cleanup also failed: cleanup unavailable/,
+    /La limpieza de la foto también falló: cleanup unavailable/,
   )
 })

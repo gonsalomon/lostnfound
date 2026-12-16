@@ -45,10 +45,10 @@ function AuthenticationForm({ client }: { client: AppSupabaseClient }) {
       if (error) {
         setErrorMessage(error.message)
       } else if (isRegistering && !data.session) {
-        setInfoMessage('Check your email to confirm your account, then sign in.')
+        setInfoMessage('Revisa tu correo para confirmar la cuenta y luego inicia sesión.')
       }
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Authentication failed. Please try again.')
+      setErrorMessage(error instanceof Error ? error.message : 'La autenticación falló. Inténtalo de nuevo.')
     } finally {
       setIsSubmitting(false)
     }
@@ -57,12 +57,12 @@ function AuthenticationForm({ client }: { client: AppSupabaseClient }) {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
-        <p className="eyebrow">LOST &amp; FOUND MAP</p>
-        <h1 id="auth-title">{isRegistering ? 'Create your account' : 'Welcome back'}</h1>
-        <p className="auth-intro">Sign in to browse the map and report lost or found items.</p>
+        <p className="eyebrow">MAPA DE OBJETOS PERDIDOS Y ENCONTRADOS</p>
+        <h1 id="auth-title">{isRegistering ? 'Crea tu cuenta' : 'Te damos la bienvenida'}</h1>
+        <p className="auth-intro">Inicia sesión para explorar el mapa y publicar objetos perdidos o encontrados.</p>
         <form onSubmit={handleSubmit}>
           <label>
-            Email
+            Correo electrónico
             <input
               type="email"
               autoComplete="email"
@@ -72,7 +72,7 @@ function AuthenticationForm({ client }: { client: AppSupabaseClient }) {
             />
           </label>
           <label>
-            Password
+            Contraseña
             <input
               type="password"
               autoComplete={isRegistering ? 'new-password' : 'current-password'}
@@ -85,11 +85,11 @@ function AuthenticationForm({ client }: { client: AppSupabaseClient }) {
           {errorMessage && <p className="form-message form-error" role="alert">{errorMessage}</p>}
           {infoMessage && <p className="form-message" role="status">{infoMessage}</p>}
           <button className="primary-button" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Please wait…' : isRegistering ? 'Create account' : 'Sign in'}
+            {isSubmitting ? 'Espera…' : isRegistering ? 'Crear cuenta' : 'Iniciar sesión'}
           </button>
         </form>
         <p className="auth-switch">
-          {isRegistering ? 'Already have an account?' : 'New to the map?'}{' '}
+          {isRegistering ? '¿Ya tienes una cuenta?' : '¿Primera vez en el mapa?'}{' '}
           <button
             type="button"
             className="text-button"
@@ -99,7 +99,7 @@ function AuthenticationForm({ client }: { client: AppSupabaseClient }) {
               setInfoMessage('')
             }}
           >
-            {isRegistering ? 'Sign in' : 'Create an account'}
+            {isRegistering ? 'Iniciar sesión' : 'Crear una cuenta'}
           </button>
         </p>
       </section>
@@ -122,7 +122,7 @@ function SignedInView({ client, session, mapStyleUrl }: {
         setErrorMessage(error.message)
       }
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Sign out failed. Please try again.')
+      setErrorMessage(error instanceof Error ? error.message : 'No se pudo cerrar la sesión. Inténtalo de nuevo.')
     }
   }
 
@@ -130,12 +130,12 @@ function SignedInView({ client, session, mapStyleUrl }: {
     <main className="signed-in-page">
       <header className="app-header">
         <div>
-          <p className="eyebrow">LOST &amp; FOUND MAP</p>
-          <h1>Welcome to the map</h1>
+          <p className="eyebrow">MAPA DE OBJETOS PERDIDOS Y ENCONTRADOS</p>
+          <h1>Bienvenido al mapa</h1>
         </div>
         <div className="account-actions">
           <span>{session.user.email}</span>
-          <button className="secondary-button" type="button" onClick={signOut}>Sign out</button>
+          <button className="secondary-button" type="button" onClick={signOut}>Cerrar sesión</button>
         </div>
       </header>
       {errorMessage && <p className="form-message form-error" role="alert">{errorMessage}</p>}
@@ -175,7 +175,7 @@ export default function AuthApp({ config }: AuthAppProps) {
       setIsLoading(false)
     }).catch((error: unknown) => {
       if (active) {
-        setSessionError(error instanceof Error ? error.message : 'Unable to restore your session.')
+        setSessionError(error instanceof Error ? error.message : 'No se pudo restaurar tu sesión.')
         setIsLoading(false)
       }
     })
@@ -187,7 +187,7 @@ export default function AuthApp({ config }: AuthAppProps) {
   }, [client])
 
   if (viewState === 'loading') {
-    return <main className="auth-page" role="status">Restoring your session…</main>
+    return <main className="auth-page" role="status">Restaurando tu sesión…</main>
   }
 
   if (viewState === 'signed-out') {
@@ -200,7 +200,7 @@ export default function AuthApp({ config }: AuthAppProps) {
   }
 
   if (!session) {
-    return <main className="auth-page" role="alert">Your session could not be restored. Please sign in again.</main>
+    return <main className="auth-page" role="alert">No se pudo restaurar tu sesión. Inicia sesión de nuevo.</main>
   }
 
   return <SignedInView client={client} session={session} mapStyleUrl={config.mapStyleUrl} />

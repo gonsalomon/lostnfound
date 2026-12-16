@@ -10,6 +10,7 @@ const migrationsDirectory = resolve(repositoryRoot, 'supabase/migrations')
 
 const userId = 'c0a80101-0000-4000-8000-000000000001'
 const otherUserId = 'c0a80101-0000-4000-8000-000000000002'
+const adminUserId = 'c0a80101-0000-4000-8000-000000000003'
 
 async function createDatabase() {
   const database = new PGlite()
@@ -21,6 +22,9 @@ async function createDatabase() {
     create function auth.uid() returns uuid
       language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create function auth.jwt() returns jsonb
+      language sql stable
+      as $$ select coalesce(current_setting('request.jwt.claims', true), '{}')::jsonb $$;
     create schema storage;
     create table storage.buckets (
       id text primary key,
@@ -43,7 +47,7 @@ async function createDatabase() {
     grant select, insert, delete on storage.objects to authenticated;
     grant usage on schema storage to anon;
     grant select, insert, delete on storage.objects to anon;
-    insert into auth.users (id) values ('${userId}'), ('${otherUserId}');
+    insert into auth.users (id) values ('${userId}'), ('${otherUserId}'), ('${adminUserId}');
   `)
   const migrationFiles = (await readdir(migrationsDirectory)).filter((file) => file.endsWith('.sql')).sort()
   for (const migrationFile of migrationFiles) {
@@ -153,6 +157,69 @@ test('photo bucket is private and enforces authenticated access and owner-scoped
       `),
       (error) => error.code === '42501',
     )
+  } finally {
+    await database.close()
+  }
+})
+
+test('only the designated administrator can delete reports and photos', async () => {
+  const database = await createDatabase()
+
+  try {
+    await database.exec('set role authenticated')
+    await database.exec(`select set_config('request.jwt.claim.sub', '${userId}', false)`)
+    await database.exec(`select set_config('request.jwt.claims', '{"email":"user@example.com"}', false)`)
+
+    const inserted = await database.query(`
+      insert into public.reports (
+        report_type, title, description, latitude, longitude, creator_id
+      ) values ('found', 'Found wallet', 'At the station', 40.7, -74, '${userId}')
+      returning id
+    `)
+    const reportId = inserted.rows[0].id
+
+    await database.exec(`select set_config('request.jwt.claim.sub', '${otherUserId}', false)`)
+    await database.exec(`select set_config('request.jwt.claims', '{"email":"other@example.com"}', false)`)
+    await database.query(`
+      insert into storage.objects (bucket_id, name)
+      values ('report-photos', '${otherUserId}/wallet.png')
+    `)
+    await database.exec(`select set_config('request.jwt.claim.sub', '${userId}', false)`)
+    await database.exec(`select set_config('request.jwt.claims', '{"email":"user@example.com"}', false)`)
+
+    const deniedReportDelete = await database.query(
+      `delete from public.reports where id = '${reportId}' returning id`,
+    )
+    assert.equal(deniedReportDelete.rows.length, 0)
+
+    const deniedPhotoDelete = await database.query(`
+        delete from storage.objects
+        where bucket_id = 'report-photos' and name = '${otherUserId}/wallet.png'
+        returning id
+      `)
+    assert.equal(deniedPhotoDelete.rows.length, 0)
+
+    await database.exec(`select set_config('request.jwt.claim.sub', '${adminUserId}', false)`)
+    await database.exec(`select set_config('request.jwt.claims', '{"email":"salomongonzalo8@gmail.com"}', false)`)
+
+    const deletedReport = await database.query(`
+      delete from public.reports
+      where id = '${reportId}'
+      returning id
+    `)
+    assert.equal(deletedReport.rows.length, 1)
+
+    const deletedPhoto = await database.query(`
+      delete from storage.objects
+      where bucket_id = 'report-photos' and name = '${otherUserId}/wallet.png'
+      returning id
+    `)
+    assert.equal(deletedPhoto.rows.length, 1)
+
+    const isAdmin = await database.query(`
+      select public.is_report_admin() as is_admin
+    `)
+    assert.equal(isAdmin.rows[0].is_admin, true)
   } finally {
     await database.close()
   }
