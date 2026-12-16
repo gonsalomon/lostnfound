@@ -1,6 +1,6 @@
 # Lost & Found Map
 
-(https://lostnfound-iota.vercel.app/)[Web is already online]
+[Web is already online](https://lostnfound-iota.vercel.app/)
 
 ## Local setup
 
