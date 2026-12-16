@@ -1,5 +1,7 @@
 # Lost & Found Map
 
+(https://lostnfound-iota.vercel.app/)[Web is already online]
+
 ## Local setup
 
 1. Create a Supabase project and copy its project URL and publishable key.
